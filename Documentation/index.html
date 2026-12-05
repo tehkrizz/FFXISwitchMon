@@ -1,0 +1,214 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" >
+<head>
+    <title>FFXI Switch Monitor</title>
+    <style type="text/css">
+      body {
+         font-family: Arial;
+         font-size: 80%;
+         color: #000;
+      }
+      h1 {
+         margin: 0 0 5px 0;
+      }
+      p {
+         margin: 0 8px;
+      }
+      img {
+         border: 0;
+         margin: 5px;
+         float: right;
+      }
+      img.innersection {
+         clear: right;
+      }
+      h2 {
+         border-bottom: solid 3px #00f;
+      }
+      h3 {
+         border: solid 1px #666;
+         padding: 2px;
+         background-color: #ddd;
+         clear: right;
+      }
+      h4 {
+         margin: 5px 0;
+      }
+      h5 {
+         margin: 5px 0;
+      }
+    </style>
+</head>
+<body>
+   <h1>FFXI Switch Monitor</h1>
+   <p>FFXI Switch Monitor (FSM) is a small utility that was designed with the gamepad player in mind. Many of its feature set has been created to increase the game enjoyment while sitting on a couch, away from the keyboard and monitor.</p>
+   <h2>Features:</h2>
+   <ul>
+      <li>Take control of your game!
+        <ul>
+          <li>Never use ALT-TAB again. With a click of a button, cycle between multiple game instances on your PC quickly and easily.</li>
+          <li>Block game windows from being switched to.</li>
+        </ul>
+      </li>
+      <li>Assign built-in functionality to your joystick buttons:
+         <ul>
+            <li>Toggle the current game window between normal size and "maximize", for those times you need to concentrate on the action for one character.</li>
+            <li>Quickly show and hide your magnifier windows.</li>
+            <li>Cycle between magnifier sets as the game demands.</li>
+            <li>Easily assign buttons by pressing it while inside the drop-down box.</li>
+         </ul>
+      </li>
+      <li>A powerful magnification feature allows you zoom in on those hard to read spots when sitting away from your monitor or TV:
+         <ul>
+            <li>Resize and move the magnifiers however you please, there is no limit to the amount of windows you may create and use.</li>            
+            <li>Panning the window contents allows you to target different locations on the game window.</li>
+            <li>While panning, a blue band will be drawn on the window to help you fine-tune your setup.</li>
+            <li>Zoom as close or as far away as you please. Need to pan outside the game window? You can do that too.</li>
+            <li>Finally happy with where your windows are placed? Afraid you will accidentally pan the inside with a stray mouse click? Ensure they stay there by locking them in place.</li>
+            <li>Toggle between border and borderless modes when you need optimal window placement. Afraid you will lose the ability to drag the windows without the border? Simply right-click and drag them.</li>
+            <li>Do you insist that one particular window stays above everything else? Then set it to be Always On Top.</li>
+            <li>Have that perfect window setup for your raid WHM but need something completely different for your grouping BRD? Use magnifier sets!</li>
+         </ul>
+      </li>     
+      <li><strong>NEW!</strong> Spiffy pop-up rotary menu.
+         <ul>
+            <li>Consolodates many great features into a single button</li>
+            <li>Quick and easy access to common features</li>
+            <li>Vector drawn menu for speed and expandibiliy</li>
+            <li>Customizable menu options including colors, text, and item ordering</li>
+         </ul>
+      </li>
+      <li>Open Source!</li>
+   </ul>
+   <h2>Requirements:</h2>
+   <ul>
+      <li>A windows-compatible joystick for trigger actions. (Optional for magnifier window use)</li>
+      <li>A game windower. Tested with Azriel's Windower 3.2 and 3.3 series.</li>
+      <li>2.0 .NET FrameWork.</li>
+      <li>DirectX Assemblies (provided with installer).</li>
+   </ul>
+   <h2>Download</h2>
+   <div>
+      <a href="https://sourceforge.net/project/showfiles.php?group_id=204766&package_id=244561&release_id=566977">FFXISwitchMon v1.1.0</a>
+   </div>
+   <h2>How To Use:</h2>
+   <div>
+      <p>FFXI Switch Monitor (FSM) sits quietly in your tray. To access its functionlity simply right-click on the icon to bring up its menu:</p>
+      <h3>Main Menu (tray)</h3>
+      <img src="images/traymenu.gif" alt="Main Menu" />
+      <h4>Menu Options</h4>
+      <p>
+         <strong>Options</strong>: Brings up the options dialog box (below)<br />
+         <strong>Refresh Game Windows</strong>: Manually looks for any new game windows that may have been loaded since last checked.<br /><br />
+         <strong>New Magnifier</strong>: Creates a new magnifier window within the current set. If you have previously closed a window without removing its state it will open it instead.<br />
+         <strong>Show All Magnifiers</strong>: Opens all magnifiers within the current set that you have closed.<br />
+         <strong>Hide All Magnifiers</strong>: Closes all open magnifiers within the current set.<br /><br />
+         <strong>New Magnifier Set</strong>: Creates a new set from the name of your choosing.<br />
+         <strong>Change Magnifier Set</strong>: Deactivates the current set and activates the set of your choosing.<br />
+         <strong>Remove Magnifier Set</strong>: Permanently removes all magnifier state information from the set of your choosing. Takes effect immediatly.<br /><br />
+         <strong>Save Now</strong>: Flushes all configuration to storage immediately instead of waiting for the program to exit.<br />
+         <strong>Exit</strong>: Closes the application
+      </p>
+      <h3>Options Dialog</h3>
+      <img class="innersection" src="images/options_general.gif" alt="Options Dialog - General Tab" />      
+      <h4>General Tab</h4>
+      <h5>Window List</h5>
+      <p>
+         The window list displays the currently known game windows on your system and includes some basic information. When FSM detects a new window, this list will be automatically updated.<br /><br />
+         A star (*) will indicate which window is currently active in your switch cycle. Note that this may differ from which game window has focus.<br /><br />
+         Flags indicate if your game window can be cycled to. By default, all new windows detected are allowed. To change this, simply right click the game window in the list and choose the "Allow/Deny Window Toggle" menu item.
+      </p>
+      <h5>Detection Control</h5>
+      <p>
+        Detection control allows you specify when new windows are checked for, which may be altered for performance reasons:<br /><br />
+        <strong>Poll the Window List Periodically</strong>: Checks the windows at the given interval, every 5 seconds by default.<br /><br />
+        <strong>Only when i manually Refresh</strong>: Does not check until you choose the "Refresh Game Windows" option from the main menu.<br /><br />
+        <strong>When I switch game windows</strong>: Performs the check just before switching windows. This option may experience a slight delay when switching windows when using this option, but will gaurantee that new windows are detected in a timely fashion.
+      </p>
+      <h5>Magnification</h5>
+      <p>
+         Magnification can come with a huge CPU hit depending on how many windows are open at the time. This option will allow you to fine tune the draw rate for all windows you use globally.<br /><br />
+         A framerate of 30 FPS will need to be as low as 33MS, however 100 has been observed to be "not annoying". Higher settings will save your pc cycles but will come at the cost of stuttering.
+      </p>
+      <img class="innersection" src="images/options_gamepad.gif" alt="Options Dialog - Gamepad Tab" />      
+      <h4>Gamepad Tab</h4>
+      <h5>Gamepad Selection</h5>
+      <p>
+         The drop down will be populated with a list of joysticks on your system which you may adjust to your liking. Note that it is possible to lose your button assignments if your change to a joystick on your system that doesnt support them.<br /><br />
+         Note that new joysticks are currently only detected when starting Switch Monitor.
+      </p>
+      <h5>Actions</h5>
+      <p>
+         To assign a button to an action, simply highlight the action in the list and press the "Assign..." button. A dialog will popup and ask you to press the desired button.
+      </p>
+      <h5>Careful!</h5>
+      <p>
+         FFXI Switch Monitor shares the game pad with your game window, so if you have that button assigned to something in game it will happen there as well!<br /><br />
+         It is highly recommended that your reconfigure the game so that those buttons do nothing while playing. For FFXI, my recommendation is to unassign the "take picture" and "full screen" buttons and use those. If you need to access more than two features, enable the quick menu by assigning a button to it.
+      </p>
+
+      <img class="innersection" src="images/options_menu.gif" alt="Options Dialog - Menu Tab" />      
+      <h4>Menu Tab</h4>
+      <h5>Layout</h5>
+      <p>
+        <strong>Selecting:</strong> The quick menu can be customized to your needs. If you only need access to a couple features, then simply
+        uncheck the features you do not want. You must, however, select at minimal one item from the list.<br /><br />
+        <strong>Ordering:</strong> You may choose the draw order for the menu icons by prioritizing them with the toolbar on the right. Icons begin at the top and are spaced evenly clockwise from there.<br /><br />
+        <strong>Titles:</strong> If you want to customize the text that is displayed while the selector is pointing to the item, simply double-click the entry and enter the text in the box that pops up. Note that "\n" will be replaced as a new line and that there are a few built-in tokens that are replaced before display; these are covered on the ui form.<br /><br />
+      </p>
+      <h5>Appearance</h5>
+      <p>
+        <strong>Background Color:</strong> This is the color of the menu box. Note that there is presently no method to make this transparent.<br /><br />
+        <strong>Base Color:</strong> A few basic ui components will be rendered in this color<br /><br />
+        <strong>Selector Color:</strong> The color of the moving arrow which points at the currently selected item<br /><br />
+        <strong>Text Color:</strong> Color of the menu item title that is displayed for the currently selected item<br /><br />
+        <strong>Opacity:</strong> The percentage of translucency of the menu window        
+      </p>
+      <h5>Behavior</h5>
+      <p>
+        <strong>Play confirmation sound:</strong> Sometimes it may be unclear if an action was performed from the menu, especially if the analog joystick is let go before releasing the menu button. This will ensure an audio sound is played when the item is successfully chosen.<br /><br />
+        <strong>Analog Sensitivity:</strong> The resting threshhold of the analog joystick. The larger the number the farther out the stick must be pressed before an item can be chosen. Sensitivity may be specified up to 30,000 which represents the outer most edge.<br /><br />
+        <strong>Draw Rate:</strong> The time interval the menu is redrawn. Will impact animation timings ;(<br /><br />
+      </p>
+      <h3>Quick Menu</h3>
+      <img src="images/menu-active.gif" alt="Menu example" />
+      <h4>Overview</h4>
+      <p>
+        The menu is a popup window that allows you to quickly access your favorite features. It may be customized in many aspects and works exclusivly with the gamepad.<br /><br />
+        To use the gamepad, you must first bind a button to it within the options panel (see above).
+      </p>
+      <h4>Use</h4>
+      <p>
+        The popup menu is only displayed while your assigned button is <b>HELD</b> down. While held, rotate the main analog of your joystick and you will notice the selection arrow move to the corresponding angle.<br /><br />
+        When the arrow moves in the selection area of an item, the item will push out and the title text will be displayed in the middle. This denotes that the item is currently selected. To choose the item and activate the feature depress the assigned menu button while still holding the analog in the correct direction.<br /><br />
+        If you have changed your mind and do not want to make any selection, release the analog first then depress the menu button.<br /><br />
+        Note that it is not currently possible to change which analog to use if using a joystick with multiple sticks.
+      </p>
+      <h4>Moving the window</h4>
+      <p>
+        The menu window can be moved to any location on the screen that you choose. Simply hold the assigned menu button down and while keeping it held, drag the window with your mouse. When you depress the menu button the new location will be permanently saved.
+      </p>
+
+
+      <h3>Magnifier Windows</h3>
+      <img src="images/magexample.jpg" alt="Magnifier window example" />      
+      <h4>Overview</h4>
+      <p>
+         Magnification is a powerful built in feature that allows you sit back on the couch and read your vital stats without squinting your eyes.<br /><br />
+         A must have for us poor guys with our favorite comfy seat a mile away from the tiny monitor screen or those fortunate enough to run with a dual screen setup.
+      </p>
+      <img src="images/magdragband.jpg" alt="Magnifier band" />
+      <h4>Working with magnifier windows</h4>
+      <p>
+         <strong>Panning</strong> (mouse left-click drag): Target key points on your game window and explode them to eye-popping proportions! Simply left click inside the window and drag with your mouse. Watch as the little blue box lights up on your game to show you exactly where your going and how big your target actually is.<br /><br />
+         <strong>Dragging</strong> (mouse right-click drag): Moves the window around, simply a must when your window is borderless.<br /><br />
+         <strong>BorderLess Mode</strong> (mouse left-double click): Toggles the window border on and off to help conserve as much room on the desktop as possible.<br /><br />
+         <strong>Always on Top</strong> (Context Menu): Forces the magnifier to always be above other windows, even your game.<br /><br />
+         <strong>Lock Window</strong> (Context Menu): Prevents the window from being able to Pan, Drag, or change Border Modes.<br /><br />
+         <strong>Lock Source</strong> (Context Menu): By default magnifier windows will change to the active game window. Locking the source will ensure only the character you locked on to will be displayed.<br /><br />
+         <strong>Remove Window State</strong> (Context Menu): Completely removes the window state from the configuration. Takes effect immediatly.<br /><br />
+      </p>
+      <img style="float: none;" src="images/swoosh.gif" alt="Swoosh!" />
+   </div>
+</body>
+</html>

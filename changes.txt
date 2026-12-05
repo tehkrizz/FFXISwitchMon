@@ -1,0 +1,17 @@
+1.1.0
+ADD: Spiffy new customizable pop-up menu feature
+ADD: Installer project that automatically builds an MSI for distribution
+CHG: Rearranged the configuration screen into a tab layout
+CHG: Modified how buttons are bound to tasks by adding an "assign button" feature
+CHG: Better debug handling
+FIX: Debugging output removed for production builds (conditional compilation)
+
+1.0.2
+FIX: Compatibility changes for the November 2007 patch. Thanks nekura! (#1842042)
+FIX: Crash enumerating windows after a game window closes (#1799038)
+
+1.0.1
+ADD: Magnifier Sets
+
+1.0.0
+Initial Version
