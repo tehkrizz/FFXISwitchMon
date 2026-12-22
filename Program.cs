@@ -1,5 +1,6 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
 // Removed file logging and restricted DirectInput DLL loading on 2026-12-15.
+// Moved window tracking to WindowOrder.cs on 2026-12-21.
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -12,15 +13,7 @@ namespace FFXISwitchMon
    public delegate void OptionsChangedHandler();
    public delegate void GameWindowEventHandler(FFXIWindow window);
 
-   //Global Classes & Enums
-   public class FFXIWindow {
-      public IntPtr hwnd;
-      public string classname;
-      public string title = string.Empty;
-      public bool   dirty;
-      public bool   unallowactivate;
-   }
-
+   // Global enums
    public enum ActionCommand {
       ActivateNext = 0,
       ActivatePrev = 1,

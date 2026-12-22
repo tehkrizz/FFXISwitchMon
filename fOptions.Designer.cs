@@ -1,4 +1,5 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
+// Added switch slot numbers and ordering controls on 2026-12-21.
 namespace FFXISwitchMon {
    partial class fOptions {
       /// <summary>
@@ -33,9 +34,12 @@ namespace FFXISwitchMon {
          this.lvcFlags = new System.Windows.Forms.ColumnHeader();
          this.lvcCurrent = new System.Windows.Forms.ColumnHeader();
          this.lvcWindowTitle = new System.Windows.Forms.ColumnHeader();
+         this.lvcSlot = new System.Windows.Forms.ColumnHeader();
          this.mnuWindowActions = new System.Windows.Forms.ContextMenuStrip(this.components);
          this.miRefreshWindowList = new System.Windows.Forms.ToolStripMenuItem();
          this.miToggleAllowState = new System.Windows.Forms.ToolStripMenuItem();
+         this.miMoveWindowUp = new System.Windows.Forms.ToolStripMenuItem();
+         this.miMoveWindowDown = new System.Windows.Forms.ToolStripMenuItem();
          this.groupBox2 = new System.Windows.Forms.GroupBox();
          this.rDetectOnSwitch = new System.Windows.Forms.RadioButton();
          this.label2 = new System.Windows.Forms.Label();
@@ -142,7 +146,9 @@ namespace FFXISwitchMon {
             this.lvcClassName,
             this.lvcFlags,
             this.lvcCurrent,
-            this.lvcWindowTitle});
+            this.lvcWindowTitle,
+            this.lvcSlot});
+         this.lvWindowList.AllowDrop = true;
          this.lvWindowList.ContextMenuStrip = this.mnuWindowActions;
          this.lvWindowList.Dock = System.Windows.Forms.DockStyle.Fill;
          this.lvWindowList.FullRowSelect = true;
@@ -155,6 +161,10 @@ namespace FFXISwitchMon {
          this.lvWindowList.TabIndex = 0;
          this.lvWindowList.UseCompatibleStateImageBehavior = false;
          this.lvWindowList.View = System.Windows.Forms.View.Details;
+         this.lvWindowList.ItemDrag += new System.Windows.Forms.ItemDragEventHandler(this.lvWindowList_ItemDrag);
+         this.lvWindowList.DragEnter += new System.Windows.Forms.DragEventHandler(this.lvWindowList_DragOver);
+         this.lvWindowList.DragOver += new System.Windows.Forms.DragEventHandler(this.lvWindowList_DragOver);
+         this.lvWindowList.DragDrop += new System.Windows.Forms.DragEventHandler(this.lvWindowList_DragDrop);
          // 
          // lvcHwnd
          // 
@@ -184,15 +194,24 @@ namespace FFXISwitchMon {
          // 
          this.lvcWindowTitle.DisplayIndex = 1;
          this.lvcWindowTitle.Text = "Window Title";
-         this.lvcWindowTitle.Width = 225;
+         this.lvcWindowTitle.Width = 188;
+         //
+         // lvcSlot
+         //
+         this.lvcSlot.DisplayIndex = 0;
+         this.lvcSlot.Text = "Slot";
+         this.lvcSlot.Width = 37;
          // 
          // mnuWindowActions
          // 
          this.mnuWindowActions.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.miRefreshWindowList,
+            this.miMoveWindowUp,
+            this.miMoveWindowDown,
             this.miToggleAllowState});
          this.mnuWindowActions.Name = "mnuWindowActions";
-         this.mnuWindowActions.Size = new System.Drawing.Size(215, 48);
+         this.mnuWindowActions.Size = new System.Drawing.Size(215, 92);
+         this.mnuWindowActions.Opening += new System.ComponentModel.CancelEventHandler(this.mnuWindowActions_Opening);
          // 
          // miRefreshWindowList
          // 
@@ -207,6 +226,20 @@ namespace FFXISwitchMon {
          this.miToggleAllowState.Size = new System.Drawing.Size(214, 22);
          this.miToggleAllowState.Text = "Allow/Deny Window Switch";
          this.miToggleAllowState.Click += new System.EventHandler(this.miToggleAllowState_Click);
+         //
+         // miMoveWindowUp
+         //
+         this.miMoveWindowUp.Name = "miMoveWindowUp";
+         this.miMoveWindowUp.Size = new System.Drawing.Size(214, 22);
+         this.miMoveWindowUp.Text = "Move Up";
+         this.miMoveWindowUp.Click += new System.EventHandler(this.miMoveWindowUp_Click);
+         //
+         // miMoveWindowDown
+         //
+         this.miMoveWindowDown.Name = "miMoveWindowDown";
+         this.miMoveWindowDown.Size = new System.Drawing.Size(214, 22);
+         this.miMoveWindowDown.Text = "Move Down";
+         this.miMoveWindowDown.Click += new System.EventHandler(this.miMoveWindowDown_Click);
          // 
          // groupBox2
          // 
@@ -1015,9 +1048,12 @@ namespace FFXISwitchMon {
       private System.Windows.Forms.ColumnHeader lvcFlags;
       private System.Windows.Forms.ColumnHeader lvcCurrent;
       private System.Windows.Forms.ColumnHeader lvcWindowTitle;
+      private System.Windows.Forms.ColumnHeader lvcSlot;
       private System.Windows.Forms.ContextMenuStrip mnuWindowActions;
       private System.Windows.Forms.ToolStripMenuItem miRefreshWindowList;
       private System.Windows.Forms.ToolStripMenuItem miToggleAllowState;
+      private System.Windows.Forms.ToolStripMenuItem miMoveWindowUp;
+      private System.Windows.Forms.ToolStripMenuItem miMoveWindowDown;
       private System.Windows.Forms.RadioButton rDetectOnSwitch;
       private System.Windows.Forms.Label lblVersionText;
       private System.Windows.Forms.TabControl tabOptions;

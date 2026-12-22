@@ -8,6 +8,8 @@ Download the Windows x64 ZIP from Releases, extract the whole folder, and run `F
 
 Open **Options → Gamepad** from the tray icon to assign **Switch Next** or **Switch Previous**. In **Options → General**, right-click the list and select **Refresh Window List** to update the window titles. The app keeps settings in the current user's Windows registry.
 
+Drag a row to another position, or right-click a row and select **Move Up** or **Move Down** to change the switching order. Within a SwitchMon session, the order survives refreshes. Closed clients leave vacant slots, which switching skips. Newly discovered clients fill the first available slot, or are appended when every slot is occupied. Window titles are for display only.
+
 Controller switching was verified with four live FFXI clients and an Xbox Wireless Controller on Windows 10 22H2 x64.
 
 ## Build from source

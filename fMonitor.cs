@@ -1,4 +1,5 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
+// Added stable window positions and vacancy handling on 2026-12-21.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,10 +16,10 @@ namespace FFXISwitchMon {
       private const string classmatch = "FFXiClass";
       private const string polname = "pol.exe";
       private const string config_key = "SOFTWARE\\FFXISwitchMon";
-      public  const string appversion = "1.1.0";
+      public  const string appversion = "1.1.1";
 
       //Application Pieces
-      private List<FFXIWindow> FFXIWindows;
+      private readonly WindowOrder windowOrder = new();
       private Dictionary<int, ActionCommand> bindlist;
 
       private Joy.Joysticks joys;
@@ -34,10 +35,8 @@ namespace FFXISwitchMon {
       private ForegroundInput foregroundInput;
 
       //Game Window Events
-      public event GameWindowEventHandler WindowAdded;
-      public event GameWindowEventHandler WindowRemoved;
+      public event Action WindowListChanged;
       public event GameWindowEventHandler WindowChanged;
-      public event GameWindowEventHandler WindowTitleChanged;
       public event OptionsChangedHandler OptionsUpdated;
            
       //==========================================================================================
@@ -58,7 +57,6 @@ namespace FFXISwitchMon {
          m_gather_mode = config.GetValue<int>("gathermode", 2);
 
          //Detect FFXI game windows
-         FFXIWindows = new List<FFXIWindow>();
          RefreshGameWindows();
 
          SelectDefaultJoystick();
@@ -102,9 +100,7 @@ namespace FFXISwitchMon {
       public Options Config {
          get { return this.config; }
       }
-      public List<FFXIWindow> WindowList {
-         get { return this.FFXIWindows; }
-      }
+      public IReadOnlyList<FFXIWindow> WindowList => windowOrder.Slots;
       [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
       internal Joy.Joystick ActiveJoystick {
          get { return joystick; }
@@ -146,51 +142,36 @@ namespace FFXISwitchMon {
       /// Enumerate the current game windows loaded on your system
       /// </summary>
       internal void RefreshGameWindows() {
-         FFXIWindow current = CurrentWindow;
-
-         //Mark all existing windows as "Dirty"
-         foreach (FFXIWindow window in this.FFXIWindows) {
-            window.dirty = true;
-#if FAKEWND && DEBUG
-            if (window.classname == "FAKEWND")
-               window.dirty = false;
-#endif
-         }
-
-         WinAPI.EnumWindows(EnumWindowCallBack, IntPtr.Zero);
-
-         //Remove any window that remained dirty through enumeration
-         for (int index = this.FFXIWindows.Count - 1; index >= 0; --index) {
-            FFXIWindow window = this.FFXIWindows[index];
-            if (window.dirty) {
-               this.FFXIWindows.Remove(window);
-               if (this.WindowRemoved != null)
-                  this.WindowRemoved(window);
-            }
-         }
+         FFXIWindow previous = CurrentWindow;
+         IntPtr previousHandle = previous?.hwnd ?? IntPtr.Zero;
+         var detected = new List<FFXIWindow>();
+         if (!WinAPI.EnumWindows((hWnd, _) => EnumWindowCallBack(hWnd, detected), IntPtr.Zero))
+            return;
 
 #if FAKEWND && DEBUG
          //Add Fake Windows
-         if (this.FFXIWindows.Count <= 0) {
+         if (detected.Count == 0) {
             IntPtr hWnd = WinAPI.GetDesktopWindow();
             //Add the window to the internal list
             for (int i = 0; i < 3; i++) {
                FFXIWindow item = new FFXIWindow();
                item.hwnd = hWnd;
                item.classname = "FAKEWND";
-               this.FFXIWindows.Add(item);
+               detected.Add(item);
             }         
          }
 #endif
 
-         // Keep the selected window if it still exists and keep the index valid
-         // when clients close between switch requests.
-         int indexOfCurrent = FFXIWindows.IndexOf(current);
-         currentindex = indexOfCurrent >= 0 ? indexOfCurrent : 0;
+         if (windowOrder.Refresh(detected)) {
+            WindowListChanged?.Invoke();
+            FFXIWindow current = CurrentWindow;
+            if (previous != current || previousHandle != (current?.hwnd ?? IntPtr.Zero))
+               WindowChanged?.Invoke(current);
+         }
       }
 
       // Filter by class before querying the executable path.
-      private bool EnumWindowCallBack(IntPtr hWnd, IntPtr lParam) {
+      private static bool EnumWindowCallBack(IntPtr hWnd, List<FFXIWindow> detected) {
          if (WinAPI.GetParent(hWnd) != IntPtr.Zero)
             return true;
 
@@ -219,21 +200,37 @@ namespace FFXISwitchMon {
          WinAPI.GetWindowText(hWnd, titleBuffer, titleCapacity);
          string title = titleBuffer.ToString();
 
-         foreach (FFXIWindow window in FFXIWindows) {
-            if (window.hwnd == hWnd) {
-               window.dirty = false;
-               if (window.title != title) {
-                  window.title = title;
-                  WindowTitleChanged?.Invoke(window);
-               }
-               return true;
-            }
-         }
+         long creationTime = 0;
+         if (WinAPI.GetProcessTimes(process, out long startTime, out _, out _, out _))
+            creationTime = startTime;
 
-         var item = new FFXIWindow { hwnd = hWnd, classname = classmatch, title = title };
-         FFXIWindows.Add(item);
-         WindowAdded?.Invoke(item);
+         detected.Add(new FFXIWindow {
+            hwnd = hWnd,
+            classname = classmatch,
+            title = title,
+            ProcessId = pid,
+            ProcessStartTime = creationTime
+         });
          return true;
+      }
+
+      private static bool IsLiveWindow(FFXIWindow window) {
+         if (!window.IsConnected || !WinAPI.IsWindow(window.hwnd))
+            return false;
+#if FAKEWND && DEBUG
+         if (window.classname == "FAKEWND")
+            return true;
+#endif
+         WinAPI.GetWindowThreadProcessId(window.hwnd, out uint pid);
+         if (pid == 0 || pid != window.ProcessId)
+            return false;
+         if (window.ProcessStartTime == 0)
+            return true;
+
+         using var process = WinAPI.OpenProcess(WinAPI.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+         return !process.IsInvalid &&
+            WinAPI.GetProcessTimes(process, out long startTime, out _, out _, out _) &&
+            startTime == window.ProcessStartTime;
       }
 
       private static bool TryActivateWindow(IntPtr window) {
@@ -256,7 +253,20 @@ namespace FFXISwitchMon {
       }
 
       public FFXIWindow CurrentWindow =>
-         (uint)currentindex < (uint)FFXIWindows.Count ? FFXIWindows[currentindex] : null;
+         (uint)currentindex < (uint)WindowList.Count && WindowList[currentindex].IsConnected
+            ? WindowList[currentindex] : null;
+
+      internal bool MoveWindow(FFXIWindow window, int destination) {
+         int index = windowOrder.IndexOf(window);
+         FFXIWindow currentSlot = (uint)currentindex < (uint)WindowList.Count ? WindowList[currentindex] : null;
+         if (!windowOrder.Move(index, destination))
+            return false;
+
+         if (currentSlot != null)
+            currentindex = windowOrder.IndexOf(currentSlot);
+         WindowListChanged?.Invoke();
+         return true;
+      }
 
       private void SwitchWindow(int direction, Action<bool, string> report = null, bool fromController = false) {
          if (foregroundInput?.IsPending == true) {
@@ -266,18 +276,14 @@ namespace FFXISwitchMon {
          if (m_gather_mode == 2)
             RefreshGameWindows();
 
-         int count = FFXIWindows.Count;
          IntPtr foreground = WinAPI.GetForegroundWindow();
-         int foregroundIndex = FFXIWindows.FindIndex(item => item.hwnd == foreground);
-         System.Diagnostics.Trace.WriteLine($"Switch requested: direction={direction}, controller={fromController}, foreground={foreground}, gameAtForeground={foregroundIndex >= 0}, clients={count}.");
+         int foregroundIndex = windowOrder.FindForeground(foreground);
+         if (foregroundIndex >= 0 && !IsLiveWindow(WindowList[foregroundIndex]))
+            foregroundIndex = -1;
+         System.Diagnostics.Trace.WriteLine($"Switch requested: direction={direction}, controller={fromController}, foreground={foreground}, gameAtForeground={foregroundIndex >= 0}, slots={WindowList.Count}.");
          int index = foregroundIndex >= 0 ? foregroundIndex : currentindex;
-
-         for (int attempt = 0; attempt < count; attempt++) {
-            index = (index + direction + count) % count;
-            FFXIWindow target = FFXIWindows[index];
-            if (target.unallowactivate || target.hwnd == foreground || !WinAPI.IsWindow(target.hwnd))
-               continue;
-
+         FFXIWindow target = windowOrder.FindNext(index, direction, foreground, IsLiveWindow);
+         if (target != null) {
             IntPtr retryOrigin = fromController && foregroundIndex >= 0 ? foreground : IntPtr.Zero;
             CompleteSwitch(target, report, retryOrigin);
             return;
@@ -287,8 +293,8 @@ namespace FFXISwitchMon {
       }
 
       private void CompleteSwitch(FFXIWindow target, Action<bool, string> report, IntPtr retryOrigin = default) {
-         int index = FFXIWindows.IndexOf(target);
-         if (index < 0 || target.unallowactivate || !WinAPI.IsWindow(target.hwnd)) {
+         int index = windowOrder.IndexOf(target);
+         if (index < 0 || target.unallowactivate || !IsLiveWindow(target)) {
             report?.Invoke(false, "The selected FFXI window is unavailable.");
             return;
          }
@@ -319,7 +325,7 @@ namespace FFXISwitchMon {
          if (m_gather_mode == 2)
             RefreshGameWindows();
 
-         if (CurrentWindow is FFXIWindow current && WinAPI.IsWindow(current.hwnd))
+         if (CurrentWindow is FFXIWindow current && IsLiveWindow(current))
             TryActivateWindow(current.hwnd);
       }
 
@@ -330,7 +336,7 @@ namespace FFXISwitchMon {
 #if DEBUG
          System.Diagnostics.Trace.WriteLine("ACTION: Toggle Zoom");
 #endif
-         if (CurrentWindow is FFXIWindow current) {
+         if (CurrentWindow is FFXIWindow current && IsLiveWindow(current)) {
             IntPtr hWnd = current.hwnd;
             if (WinAPI.IsZoomed(hWnd) || WinAPI.IsIconic(hWnd)) {
                WinAPI.ShowWindow(hWnd, WinAPI.ShowWindowFlags.SW_RESTORE);

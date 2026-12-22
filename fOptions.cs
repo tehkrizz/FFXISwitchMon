@@ -1,9 +1,11 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
+// Added window reordering and vacant row display on 2026-12-21.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using Joy;
@@ -17,6 +19,7 @@ namespace FFXISwitchMon {
       private bool assigningButton;
       internal bool IsAssigningButton => assigningButton;
       int m_gathermode = 0;
+      private FFXIWindow draggedWindow;
 
       private Dictionary<ActionCommand, int> forwardbindlist;
       private Dictionary<ActionCommand, string> menu_textlist = new Dictionary<ActionCommand, string>();
@@ -57,59 +60,47 @@ namespace FFXISwitchMon {
          m_focusedcontrol = sender;
       }
 
-      void m_parent_WindowAdded(FFXIWindow window) {
-         lvWindowList.Items.Add(CreateWindowItem(window));
-      }
-      void m_parent_WindowRemoved(FFXIWindow window) {
-         for(int i = lvWindowList.Items.Count - 1; i >= 0; i--) {
-            if (lvWindowList.Items[i].Text == window.hwnd.ToString()) {
-               lvWindowList.Items.RemoveAt(i);
+      /// <summary>
+      /// Displays each switch position, including vacant positions.
+      /// </summary>
+      private void PopulateWindowList() {
+         var selected = lvWindowList.SelectedItems.Cast<ListViewItem>()
+            .Select(item => (FFXIWindow)item.Tag).ToHashSet();
+         var focused = lvWindowList.FocusedItem?.Tag as FFXIWindow;
+
+         lvWindowList.BeginUpdate();
+         try {
+            lvWindowList.Items.Clear();
+            for (int i = 0; i < m_parent.WindowList.Count; i++) {
+               FFXIWindow window = m_parent.WindowList[i];
+               ListViewItem item = CreateWindowItem(window, i);
+               lvWindowList.Items.Add(item);
+               item.Selected = selected.Contains(window);
+               if (window == focused)
+                  item.Focused = true;
             }
+         } finally {
+            lvWindowList.EndUpdate();
          }
       }
 
-      /// <summary>
-      /// Populates the list view with the currently known game window id's
-      /// </summary>
-      private void PopulateWindowList() {
-         lvWindowList.Items.Clear();
-         foreach (FFXIWindow window in m_parent.WindowList)
-            lvWindowList.Items.Add(CreateWindowItem(window));
-      }
-
-      private ListViewItem CreateWindowItem(FFXIWindow window) {
+      private ListViewItem CreateWindowItem(FFXIWindow window, int index) {
          return new ListViewItem(new[] {
-            window.hwnd.ToString(),
-            window.classname,
+            window.IsConnected ? window.hwnd.ToString() : string.Empty,
+            window.IsConnected ? window.classname : string.Empty,
             GetFlagText(window),
             m_parent.CurrentWindow == window ? "*" : string.Empty,
-            window.title
+            window.IsConnected ? window.title : "(Vacant)",
+            (index + 1).ToString()
          }) {
             Tag = window,
-            ToolTipText = window.title
+            ForeColor = window.IsConnected ? lvWindowList.ForeColor : SystemColors.GrayText,
+            ToolTipText = window.IsConnected ? window.title : "New clients fill vacant slots in order."
          };
       }
 
-      private void m_parent_WindowTitleChanged(FFXIWindow window) {
-         foreach (ListViewItem item in lvWindowList.Items) {
-            if (item.Tag == window) {
-               item.SubItems[lvcWindowTitle.Index].Text = window.title;
-               item.ToolTipText = window.title;
-               return;
-            }
-         }
-      }
-      
-      private string GetFlagText(FFXIWindow window) {
-         string flagtext = "";
-         if (window.unallowactivate) {
-            flagtext = "D";
-         } else {
-            flagtext = "-";
-         }
-         
-         return flagtext;
-      }
+      private string GetFlagText(FFXIWindow window) =>
+         !window.IsConnected ? string.Empty : window.unallowactivate ? "D" : "-";
       
       /// <summary>
       /// Populates the dropdown box with the joysticks found on the system
@@ -168,10 +159,8 @@ namespace FFXISwitchMon {
       }
       
       void fOptions_Load(object sender, System.EventArgs e) {
-         m_parent.WindowAdded += m_parent_WindowAdded;
-         m_parent.WindowRemoved += m_parent_WindowRemoved;
+         m_parent.WindowListChanged += PopulateWindowList;
          m_parent.WindowChanged += m_parent_WindowChanged;
-         m_parent.WindowTitleChanged += m_parent_WindowTitleChanged;
          foreach (Joystick joystick in m_parent.Joysticks) {
             joystick.ButtonPressDown += new ButtonPressCallback(joystick_ButtonPressDown);
          }
@@ -182,23 +171,16 @@ namespace FFXISwitchMon {
             this.SaveConfig();
          if (m_activejoy != null && m_activejoy != m_parent.ActiveJoystick)
             m_activejoy.Unacquire();
-         m_parent.WindowAdded -= m_parent_WindowAdded;
-         m_parent.WindowRemoved -= m_parent_WindowRemoved;
+         m_parent.WindowListChanged -= PopulateWindowList;
          m_parent.WindowChanged -= m_parent_WindowChanged;
-         m_parent.WindowTitleChanged -= m_parent_WindowTitleChanged;
          foreach (Joystick joystick in m_parent.Joysticks) {
             joystick.ButtonPressDown -= new ButtonPressCallback(joystick_ButtonPressDown);
          }
       }
 
       void m_parent_WindowChanged(FFXIWindow window) {
-         foreach(ListViewItem item in this.lvWindowList.Items) {
-            if (((FFXIWindow)item.Tag) == window) {
-               item.SubItems[3].Text = "*";
-            } else {
-               item.SubItems[3].Text = "";
-            }
-         }
+         foreach (ListViewItem item in lvWindowList.Items)
+            item.SubItems[lvcCurrent.Index].Text = item.Tag == window ? "*" : string.Empty;
       }
 
       /// <summary>
@@ -406,12 +388,63 @@ namespace FFXISwitchMon {
       }
 
       private void miToggleAllowState_Click(object sender, EventArgs e) {
-         if (this.lvWindowList.SelectedItems.Count > 0) {
-            foreach (ListViewItem item in this.lvWindowList.SelectedItems) {
-               FFXIWindow window = (FFXIWindow)item.Tag;
+         foreach (ListViewItem item in lvWindowList.SelectedItems) {
+            FFXIWindow window = (FFXIWindow)item.Tag;
+            if (window.IsConnected) {
                window.unallowactivate = !window.unallowactivate;
-               item.SubItems[2].Text = GetFlagText(window);
+               item.SubItems[lvcFlags.Index].Text = GetFlagText(window);
             }
+         }
+      }
+
+      private void mnuWindowActions_Opening(object sender, CancelEventArgs e) {
+         int index = lvWindowList.SelectedItems.Count == 1 ? lvWindowList.SelectedItems[0].Index : -1;
+         miMoveWindowUp.Enabled = index > 0;
+         miMoveWindowDown.Enabled = index >= 0 && index < lvWindowList.Items.Count - 1;
+         miToggleAllowState.Enabled = lvWindowList.SelectedItems.Cast<ListViewItem>()
+            .Any(item => ((FFXIWindow)item.Tag).IsConnected);
+      }
+
+      private void miMoveWindowUp_Click(object sender, EventArgs e) => MoveSelectedWindow(-1);
+
+      private void miMoveWindowDown_Click(object sender, EventArgs e) => MoveSelectedWindow(1);
+
+      private void MoveSelectedWindow(int direction) {
+         if (lvWindowList.SelectedItems.Count == 1) {
+            ListViewItem item = lvWindowList.SelectedItems[0];
+            int destination = item.Index + direction;
+            if (m_parent.MoveWindow((FFXIWindow)item.Tag, destination))
+               lvWindowList.Items[destination].EnsureVisible();
+         }
+      }
+
+      private void lvWindowList_ItemDrag(object sender, ItemDragEventArgs e) {
+         if (e.Button != MouseButtons.Left || lvWindowList.SelectedItems.Count != 1)
+            return;
+
+         draggedWindow = (FFXIWindow)((ListViewItem)e.Item).Tag;
+         try {
+            // Keep the process data inside the application during drag and drop.
+            lvWindowList.DoDragDrop("FFXISwitchMon.WindowOrder", DragDropEffects.Move);
+         } finally {
+            draggedWindow = null;
+         }
+      }
+
+      private void lvWindowList_DragOver(object sender, DragEventArgs e) {
+         Point point = lvWindowList.PointToClient(new Point(e.X, e.Y));
+         ListViewItem item = lvWindowList.GetItemAt(point.X, point.Y);
+         e.Effect = draggedWindow != null && item != null && item.Tag != draggedWindow
+            ? DragDropEffects.Move : DragDropEffects.None;
+      }
+
+      private void lvWindowList_DragDrop(object sender, DragEventArgs e) {
+         Point point = lvWindowList.PointToClient(new Point(e.X, e.Y));
+         ListViewItem item = lvWindowList.GetItemAt(point.X, point.Y);
+         if (draggedWindow != null && item != null) {
+            int destination = item.Index;
+            if (m_parent.MoveWindow(draggedWindow, destination))
+               lvWindowList.Items[destination].EnsureVisible();
          }
       }
 

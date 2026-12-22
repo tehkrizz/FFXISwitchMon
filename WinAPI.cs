@@ -1,4 +1,5 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
+// Added the process creation time query on 2026-12-21.
 using System;
 using System.Text.RegularExpressions;
 using System.Text;
@@ -354,6 +355,10 @@ namespace FFXISwitchMon
 
       [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
       public static extern bool QueryFullProcessImageName(SafeProcessHandle process, uint flags, StringBuilder path, ref uint size);
+
+      [DllImport("kernel32.dll", SetLastError = true)]
+      public static extern bool GetProcessTimes(SafeProcessHandle process, out long creationTime,
+         out long exitTime, out long kernelTime, out long userTime);
 
       [DllImport("user32.dll")]
       public static extern bool EnumWindows(EnumWindowCallBack callback, IntPtr parameter);

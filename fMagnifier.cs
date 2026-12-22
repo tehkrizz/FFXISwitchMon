@@ -1,4 +1,5 @@
 // Modified from Xabis' FFXISwitchMon, SourceForge revision 84, on 2026-12-04.
+// Added vacancy handling for the current magnifier source on 2026-12-21.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -96,7 +97,14 @@ namespace FFXISwitchMon {
 
       //The active source window has changed, update magnifier
       void m_parent_WindowChanged(FFXIWindow window) {
-         this.SetSource((IntPtr)window.hwnd);
+         if (window != null) {
+            this.SetSource(window.hwnd);
+         } else if (!m_locksource) {
+            // A vacant switch position has no game window to magnify.
+            gSource?.Dispose();
+            gSource = null;
+            hWndTarget = IntPtr.Zero;
+         }
       }
 
       //------------------------------------------------------------------------------------
